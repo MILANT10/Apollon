@@ -4,7 +4,7 @@ extends EditorPlugin
 # Variable éditeur du plugin
 const SETTING_USE_REDIRECT: String = "apollon/use_https_redirect"
 const SETTING_REDIRECT_URL: String = "apollon/redirect_url"
-const DEFAULT_REDIRECT_URL: String = "https://ton-domaine.tld/open?path="
+const DEFAULT_REDIRECT_URL: String = "https://milant10.github.io/Apollon/?path="
 
 const TEXT_FILE_EXTENSION: Array[String] = ["gd", "tres", "gdshader", "txt", "md", "cfg", "ini", "log", "json", "yml", "yaml", "toml", "xml"]
 const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]

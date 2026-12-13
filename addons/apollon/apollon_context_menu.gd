@@ -24,9 +24,9 @@ func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 	# Construction de l'URL final
 	var final_url := ""
 	if use_redirect and not redirect_url.is_empty():
-		final_url = redirect_url + relative_path
+		final_url = redirect_url + relative_path.uri_encode()
 	else:
-		final_url = "godot:///" + relative_path
+		final_url = "godot:///" + relative_path.uri_encode()
 		
 	print(final_url)
 
