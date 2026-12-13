@@ -6,7 +6,8 @@ const SETTING_USE_REDIRECT: String = "apollon/use_https_redirect"
 const SETTING_REDIRECT_URL: String = "apollon/redirect_url"
 const DEFAULT_REDIRECT_URL: String = "https://milant10.github.io/Apollon/?path="
 
-const TEXT_FILE_EXTENSION: Array[String] = ["gd", "tres", "gdshader", "txt", "md", "cfg", "ini", "log", "json", "yml", "yaml", "toml", "xml"]
+const SCRIPT_FILE_EXTENSION: Array[String] = ["gd", "tres", "gdshader"]
+const PLAIN_TEXT_FILE_EXTENSION: Array[String] = ["txt", "md", "cfg", "ini", "log", "json", "yml", "yaml", "toml", "xml"]
 const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]
 
 # Context menu
@@ -45,6 +46,9 @@ func _exit_tree() -> void:
 		tcp_server = null
 
 func _process(_delta: float) -> void:
+	if not tcp_server:
+		return
+	
 	# Check if the server is ready to accept a connection
 	if tcp_server.is_connection_available():
 		var peerTcp: StreamPeerTCP = tcp_server.take_connection()
@@ -58,7 +62,6 @@ func _process(_delta: float) -> void:
 	stream_tcp_server.poll()
 	if stream_tcp_server.get_status() == StreamPeerTCP.STATUS_CONNECTED and stream_tcp_server.get_available_bytes() > 0:
 		var link: String = stream_tcp_server.get_utf8_string(stream_tcp_server.get_available_bytes())
-		print(link)
 		if link.contains("godot:///"):
 			var extension: String = link.get_extension().strip_edges()
 			link = link.replace("godot:///", "res://").strip_edges()
@@ -70,8 +73,10 @@ func _process(_delta: float) -> void:
 			match extension:
 				_ when extension in SCENE_FILE_EXTENSION:
 					open_scene_file(link)
-				_ when extension in TEXT_FILE_EXTENSION:
+				_ when extension in SCRIPT_FILE_EXTENSION:
 					open_script_file(link)
+				_ when extension in PLAIN_TEXT_FILE_EXTENSION:
+					open_text_file_via_dock(link)
 				_:
 					EditorInterface.get_file_system_dock().navigate_to_path(link)
 					
@@ -104,8 +109,27 @@ func open_scene_file(link: String)-> void:
 
 # Handle opening script files
 func open_script_file(link: String)-> void:
+	if not ResourceLoader.exists(link):
+		EditorInterface.get_file_system_dock().navigate_to_path(link)
+		return
 	EditorInterface.edit_resource(load(link))
 	EditorInterface.set_main_screen_editor("Script")
+
+# Open plain text files by simulating activation in the FileSystem dock
+func open_text_file_via_dock(link: String) -> void:
+	var dock: FileSystemDock = EditorInterface.get_file_system_dock()
+	dock.navigate_to_path(link)
+	await get_tree().process_frame
+
+	var trees: Array[Node] = dock.find_children("*", "Tree", true, false)
+	for node in trees:
+		var tree := node as Tree
+		if not tree:
+			continue
+		var selected: TreeItem = tree.get_selected()
+		if selected and String(selected.get_metadata(0)) == link:
+			tree.item_activated.emit()
+			return
 	
 func setup_os_link() -> void:
 	var godot_path: String = OS.get_executable_path()

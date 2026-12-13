@@ -1,6 +1,6 @@
 @tool
 extends EditorContextMenuPlugin
-const LYRE_ICON_WHITE = preload("res://Images/16.svg")
+const LYRE_ICON_WHITE = preload("res://Images/white_lyre_icon.svg")
 
 # Add an item to the default context menu
 func _popup_menu(paths: PackedStringArray) -> void:
@@ -28,7 +28,7 @@ func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 	else:
 		final_url = "godot:///" + relative_path.uri_encode()
 		
-	print(final_url)
+	print("Apollon link copied : ", final_url)
 
 	# Copy to clipboard
 	DisplayServer.clipboard_set(final_url)
