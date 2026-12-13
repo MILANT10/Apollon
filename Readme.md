@@ -1,4 +1,4 @@
-# <img src="Images/plugin_icon.svg" width="24"> Apollon for Godot
+# <img src="Images/plugin_icon.svg" width="32"> Apollon for Godot
 
 Apollon is a plugin for Godot that lets you create shareable URLs for assets in your project and send them through chat applications. Opening a link directly launches Godot on the linked asset in the appropriate tab.
 
@@ -38,4 +38,4 @@ Once Apollon is set up, right-click any asset in the FileSystem dock and select 
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Milan TURCANO.
+This project is licensed under the [MIT License](LICENSE-MIT) — Copyright (c) 2026 Milan TURCANO.
