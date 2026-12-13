@@ -6,6 +6,9 @@ const SETTING_USE_REDIRECT: String = "apollon/use_https_redirect"
 const SETTING_REDIRECT_URL: String = "apollon/redirect_url"
 const DEFAULT_REDIRECT_URL: String = "https://ton-domaine.tld/open?path="
 
+const TEXT_FILE_EXTENSION: Array[String] = ["gd", "tres", "gdshader", "txt", "md", "cfg", "ini", "log", "json", "yml", "yaml", "toml", "xml"]
+const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]
+
 # Context menu
 const ApollonContextMenu = preload("res://addons/apollon/apollon_context_menu.gd")
 var context_menu_plugin: EditorContextMenuPlugin
@@ -65,9 +68,9 @@ func _process(_delta: float) -> void:
 						
 			# Action selon le type d'extension
 			match extension:
-				"tscn", "scn":
+				_ when extension in SCENE_FILE_EXTENSION:
 					open_scene_file(link)
-				"gd", "tres", "res", "gdshader":
+				_ when extension in TEXT_FILE_EXTENSION:
 					open_script_file(link)
 				_:
 					EditorInterface.get_file_system_dock().navigate_to_path(link)

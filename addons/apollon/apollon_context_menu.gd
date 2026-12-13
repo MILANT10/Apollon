@@ -1,12 +1,13 @@
 @tool
 extends EditorContextMenuPlugin
+const LYRE_ICON_WHITE = preload("res://Images/16.svg")
 
 # Fonction permettant d'ajouter un lien dans le context menu de base
 func _popup_menu(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		return
 	
-	add_context_menu_item("Copier le lien Apollon", _on_copy_link_pressed)
+	add_context_menu_item("Copier le lien Apollon", _on_copy_link_pressed, LYRE_ICON_WHITE)
 
 # Callback permettant de copier le lien Apollon
 func _on_copy_link_pressed(paths: PackedStringArray) -> void:
