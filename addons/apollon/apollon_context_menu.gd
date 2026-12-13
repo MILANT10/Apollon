@@ -2,26 +2,26 @@
 extends EditorContextMenuPlugin
 const LYRE_ICON_WHITE = preload("res://Images/16.svg")
 
-# Fonction permettant d'ajouter un lien dans le context menu de base
+# Add an item to the default context menu
 func _popup_menu(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		return
 	
 	add_context_menu_item("Copy Apollon link", _on_copy_link_pressed, LYRE_ICON_WHITE)
 
-# Callback permettant de copier le lien Apollon
+# Callback to copy the Apollon link
 func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		return
 
-	var relative_path: String = paths[0].split("//")[1] # Chemin brut sans "res://"
+	var relative_path: String = paths[0].split("//")[1] # Raw path without "res://"
 	
-	# Check des settings éditeurs
+	# Check editor settings
 	var settings: EditorSettings = EditorInterface.get_editor_settings()
 	var use_redirect: bool = settings.get_setting("apollon/use_https_redirect") if settings.has_setting("apollon/use_https_redirect") else false
 	var redirect_url: String = settings.get_setting("apollon/redirect_url") if settings.has_setting("apollon/redirect_url") else ""
 
-	# Construction de l'URL final
+	# Build final URL
 	var final_url := ""
 	if use_redirect and not redirect_url.is_empty():
 		final_url = redirect_url + relative_path.uri_encode()
@@ -30,5 +30,5 @@ func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 		
 	print(final_url)
 
-	# Copie dans le presse papier
+	# Copy to clipboard
 	DisplayServer.clipboard_set(final_url)

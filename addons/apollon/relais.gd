@@ -4,7 +4,7 @@ extends SceneTree
 var stream_tcp: StreamPeerTCP
 var chemin: String
 
-# Check les arguments et essaye de contacter le serveur TCP existant
+# Check arguments and try to reach the existing TCP server
 func _init() -> void:
 	for arg in OS.get_cmdline_args():
 		if arg.begins_with("godot:///"):
@@ -15,7 +15,7 @@ func _init() -> void:
 		quit()
 		return
 	
-	# Connexion au serveur TCP existant
+	# Connect to the existing TCP server
 	stream_tcp = StreamPeerTCP.new()
 	var error:Error = stream_tcp.connect_to_host("127.0.0.1", 2510)
 	if error:
@@ -31,7 +31,7 @@ func _process(_delta: float) -> bool:
 	if status == StreamPeerTCP.STATUS_CONNECTING:
 		return false
 
-	# Si le serveur est connecté on envoie un message
+	# Send a message if the server is connected
 	if status == StreamPeerTCP.STATUS_CONNECTED:
 		var message = chemin.to_utf8_buffer()
 		
@@ -40,7 +40,7 @@ func _process(_delta: float) -> bool:
 		quit()
 		return true
 	else:
-		# Sinon on instancie godot avec le projet et le chemin du fichier
+		# Otherwise launch Godot with the project and file path
 		var script_dir = get_script().resource_path.get_base_dir()
 		var project_path = script_dir.get_base_dir().get_base_dir()
 		var target_file = chemin.replace("godot:///", "res://")

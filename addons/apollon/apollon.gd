@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-# Variable éditeur du plugin
+# Plugin editor settings
 const SETTING_USE_REDIRECT: String = "apollon/use_https_redirect"
 const SETTING_REDIRECT_URL: String = "apollon/redirect_url"
 const DEFAULT_REDIRECT_URL: String = "https://milant10.github.io/Apollon/?path="
@@ -13,11 +13,11 @@ const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]
 const ApollonContextMenu = preload("res://addons/apollon/apollon_context_menu.gd")
 var context_menu_plugin: EditorContextMenuPlugin
 
-# Gestion TPC et stream
+# TCP and stream management
 var tcp_server: TCPServer
 var stream_tcp_server: StreamPeerTCP
 
-# Enrengistre le plugin pour fonctionner sur le dock système et enrengistre le protocole
+# Register the plugin on the filesystem dock and register the protocol
 func _enter_tree() -> void:
 	setup_editor_settings()
 	setup_os_link()
@@ -25,16 +25,16 @@ func _enter_tree() -> void:
 	context_menu_plugin = ApollonContextMenu.new()
 	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, context_menu_plugin)
 	
-	# Création du serveur TCP
+	# Create TCP server
 	tcp_server = TCPServer.new()
 	
-	# Ecoute du serveur et gestion erreur
+	# Listen on server and handle error
 	var tcpError: Error = tcp_server.listen(2510, "127.0.0.1")
 	if tcpError:
 		print("une erreur est survenue")
 		
 
-# Nettoyage du plugin
+# Plugin cleanup
 func _exit_tree() -> void:
 	if context_menu_plugin:
 		remove_context_menu_plugin(context_menu_plugin)
@@ -45,7 +45,7 @@ func _exit_tree() -> void:
 		tcp_server = null
 
 func _process(_delta: float) -> void:
-	# Check si le serveur est prêt à recevoir une connexion
+	# Check if the server is ready to accept a connection
 	if tcp_server.is_connection_available():
 		var peerTcp: StreamPeerTCP = tcp_server.take_connection()
 		
@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 			
 	if not stream_tcp_server: return
 	
-	# Poll du serveur pour voir si il y à des données
+	# Poll server for incoming data
 	stream_tcp_server.poll()
 	if stream_tcp_server.get_status() == StreamPeerTCP.STATUS_CONNECTED and stream_tcp_server.get_available_bytes() > 0:
 		var link: String = stream_tcp_server.get_utf8_string(stream_tcp_server.get_available_bytes())
@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 			if not FileAccess.file_exists(link):
 				return
 						
-			# Action selon le type d'extension
+			# Action based on extension type
 			match extension:
 				_ when extension in SCENE_FILE_EXTENSION:
 					open_scene_file(link)
@@ -75,7 +75,7 @@ func _process(_delta: float) -> void:
 				_:
 					EditorInterface.get_file_system_dock().navigate_to_path(link)
 					
-			# Met la fenêtre du fichier au premier plan
+			# Bring editor window to foreground
 			DisplayServer.window_move_to_foreground()
 					
 			stream_tcp_server.disconnect_from_host()
@@ -89,10 +89,10 @@ func _disable_plugin() -> void:
 	# Remove autoloads here.
 	pass
 
-# Fonction permettant de gérer l'ouverture des scènes
+# Handle opening scene files
 func open_scene_file(link: String)-> void:
 	var metadata: String = FileAccess.get_file_as_string(link)
-	var type: String = metadata.get_slice('"', 5) # Permet de récupérer directement le type depuis les métadonnées
+	var type: String = metadata.get_slice('"', 5) # Get the root type directly from metadata
 	
 	match type:
 		"Node3D":
@@ -102,7 +102,7 @@ func open_scene_file(link: String)-> void:
 
 	EditorInterface.open_scene_from_path(link)
 
-# Fonction permetant de gérer l'ouverture des scripts
+# Handle opening script files
 func open_script_file(link: String)-> void:
 	EditorInterface.edit_resource(load(link))
 	EditorInterface.set_main_screen_editor("Script")
@@ -143,12 +143,12 @@ func setup_os_link() -> void:
 			""
 		])
 
-		# Vérification du protocole LINUX
+		# Check Linux protocol registration
 		var result: Array = []
 		OS.execute("xdg-mime", ["query", "default", "x-scheme-handler/godot"], result)
 		var is_default := not result.is_empty() and String(result[0]).strip_edges() == desktop_file_name
 
-		# Vérifier si le fichier .desktop existe déjà et contient les bonnes infos
+		# Check if the .desktop file already exists and is up to date
 		var file_is_up_to_date := false
 		if FileAccess.file_exists(desktop_file_path):
 			var existing:String = FileAccess.get_file_as_string(desktop_file_path)
@@ -167,11 +167,11 @@ func setup_os_link() -> void:
 			OS.execute("xdg-mime", ["default", desktop_file_name, "x-scheme-handler/godot"])
 			OS.execute("update-desktop-database", [apps_dir])
 			
-# Fonction pour setup les variables éditeur du plugin
+# Setup plugin editor settings
 func setup_editor_settings() -> void:
 	var settings:EditorSettings = EditorInterface.get_editor_settings()
 
-	# Option pour activer/désactiver la redirection HTTPS
+	# Option to enable/disable HTTPS redirection
 	if not settings.has_setting(SETTING_USE_REDIRECT):
 		settings.set_setting(SETTING_USE_REDIRECT, false)
 	settings.set_initial_value(SETTING_USE_REDIRECT, false, false)
@@ -180,7 +180,7 @@ func setup_editor_settings() -> void:
 		"type": TYPE_BOOL,
 	})
 
-	# Option pour set l'URL de la page de redirection
+	# Option to set the redirect page URL
 	if not settings.has_setting(SETTING_REDIRECT_URL):
 		settings.set_setting(SETTING_REDIRECT_URL, DEFAULT_REDIRECT_URL)
 	settings.set_initial_value(SETTING_REDIRECT_URL, DEFAULT_REDIRECT_URL, false)
