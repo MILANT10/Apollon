@@ -1,2 +1,18 @@
-# Normalize EOL for all files that Git considers text files.
-* text=auto eol=lf
+# Exclure tout par défaut de l'archive de release
+* export-ignore
+.* export-ignore
+
+# Garder uniquement le plugin et la licence
+/addons/ export-ignore
+!/addons/apollon/** !export-ignore
+/LICENSE !export-ignore
+/docs export-ignore
+/Images export-ignore
+/index.html export-ignore
+/project.godot export-ignore
+/icon.svg export-ignore
+/icon.svg.import export-ignore
+/Readme.md export-ignore
+/.editorconfig export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
