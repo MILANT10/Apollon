@@ -7,7 +7,7 @@ func _popup_menu(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		return
 	
-	add_context_menu_item("Copier le lien Apollon", _on_copy_link_pressed, LYRE_ICON_WHITE)
+	add_context_menu_item("Copy Apollon link", _on_copy_link_pressed, LYRE_ICON_WHITE)
 
 # Callback permettant de copier le lien Apollon
 func _on_copy_link_pressed(paths: PackedStringArray) -> void:
