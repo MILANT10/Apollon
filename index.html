@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Apollon — Ouverture dans Godot</title>
-    <link rel="icon" type="image/svg+xml" href="./Images/plugin_icon.svg" />
+    <title>Apollon — Opening in Godot</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="https://raw.githubusercontent.com/MILANT10/Apollon/main/Images/plugin_icon.svg"
+    />
     <style>
       :root {
         --accent: #d67d45;
@@ -102,12 +106,16 @@
   </head>
   <body>
     <div class="card">
-      <img class="logo" src="./Images/plugin_icon.svg" alt="Icône Apollon" />
-      <h1 id="title">Ouverture dans Godot…</h1>
+      <img
+        class="logo"
+        src="https://raw.githubusercontent.com/MILANT10/Apollon/main/Images/plugin_icon.svg"
+        alt="Apollon icon"
+      />
+      <h1 id="title">Opening in Godot…</h1>
       <div id="path-display" class="path" hidden></div>
-      <a id="open-btn" class="btn" href="#" hidden>Ouvrir dans Godot</a>
+      <a id="open-btn" class="btn" href="#" hidden>Open in Godot</a>
       <p id="hint" class="hint">
-        Si rien ne se passe automatiquement, clique sur le bouton ci-dessus.
+        If nothing happens automatically, click the button above.
       </p>
     </div>
 
@@ -121,8 +129,8 @@
       const hint = document.getElementById("hint");
 
       if (!rawPath) {
-        title.textContent = "Aucun chemin fourni";
-        hint.textContent = "Ajoute ?path=chemin/vers/fichier.tscn à l'URL.";
+        title.textContent = "No path provided";
+        hint.textContent = "Add ?path=path/to/file.tscn to the URL.";
       } else {
         const cleanPath = rawPath.replace(/^\/+/, "");
         const target = `godot:///${cleanPath}`;
