@@ -38,4 +38,4 @@ Once Apollon is set up, right-click any asset in the FileSystem dock and select 
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE-MIT) — Copyright (c) 2026 Milan TURCANO.
+This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Milan TURCANO.
