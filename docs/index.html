@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apollon — Ouverture dans Godot</title>
+    <link rel="icon" type="image/svg+xml" href="../Images/plugin_icon.svg" />
+    <style>
+      :root {
+        --accent: #d67d45;
+        --accent-dark: #c86d3b;
+        --bg: #181615;
+        --card: #221f1d;
+        --text: #f3eee9;
+        --muted: #b0a69f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1rem;
+        text-align: center;
+      }
+
+      .card {
+        background: var(--card);
+        border: 2px solid var(--accent-dark);
+        padding: 2rem;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 440px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .logo {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 1rem;
+        border-radius: 16px;
+      }
+
+      h1 {
+        font-size: 1.35rem;
+        margin: 0;
+        font-weight: 600;
+      }
+
+      .path {
+        background: var(--bg);
+        border: 1px solid rgba(214, 125, 69, 0.35);
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.9rem;
+        word-break: break-all;
+        margin: 1.25rem 0 1.5rem;
+        color: var(--accent);
+      }
+
+      a.btn {
+        display: inline-block;
+        background: var(--accent);
+        color: var(--bg);
+        text-decoration: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 700;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+      }
+
+      a.btn:hover {
+        background: var(--accent-dark);
+        color: var(--text);
+      }
+
+      a.btn:active {
+        transform: scale(0.98);
+      }
+
+      .hint {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 1.25rem 0 0;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img class="logo" src="plugin_icon.svg" alt="Icône Apollon" />
+      <h1 id="title">Ouverture dans Godot…</h1>
+      <div id="path-display" class="path" hidden></div>
+      <a id="open-btn" class="btn" href="#" hidden>Ouvrir dans Godot</a>
+      <p id="hint" class="hint">
+        Si rien ne se passe automatiquement, clique sur le bouton ci-dessus.
+      </p>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const rawPath = params.get("path");
+
+      const title = document.getElementById("title");
+      const pathDisplay = document.getElementById("path-display");
+      const openBtn = document.getElementById("open-btn");
+      const hint = document.getElementById("hint");
+
+      if (!rawPath) {
+        title.textContent = "Aucun chemin fourni";
+        hint.textContent = "Ajoute ?path=chemin/vers/fichier.tscn à l'URL.";
+      } else {
+        const cleanPath = rawPath.replace(/^\/+/, "");
+        const target = `godot:///${cleanPath}`;
+
+        pathDisplay.textContent = `res://${cleanPath}`;
+        pathDisplay.hidden = false;
+
+        openBtn.href = target;
+        openBtn.hidden = false;
+
+        window.location.href = target;
+      }
+    </script>
+  </body>
+</html>
