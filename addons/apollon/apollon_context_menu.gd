@@ -16,6 +16,7 @@ func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 
 	var relative_path: String = paths[0].split("//")[1] # Raw path without "res://"
 	
+	
 	# Check editor settings
 	var settings: EditorSettings = EditorInterface.get_editor_settings()
 	var use_redirect: bool = settings.get_setting("apollon/use_https_redirect") if settings.has_setting("apollon/use_https_redirect") else false
@@ -28,6 +29,11 @@ func _on_copy_link_pressed(paths: PackedStringArray) -> void:
 	else:
 		final_url = "godot:///" + relative_path.uri_encode()
 		
+	if not relative_path.contains("."):
+		final_url +="type='folder'"
+	else:
+		final_url +="type='file'"
+				
 	print("Apollon link copied : ", final_url)
 
 	# Copy to clipboard

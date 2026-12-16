@@ -65,31 +65,45 @@ func _process(_delta: float) -> void:
 	if stream_tcp_server.get_status() == StreamPeerTCP.STATUS_CONNECTED and stream_tcp_server.get_available_bytes() > 0:
 		var link: String = stream_tcp_server.get_utf8_string(stream_tcp_server.get_available_bytes())
 		if link.contains("godot:///"):
-			var extension: String = link.get_extension().strip_edges()
+			var link_type = link.get_slice("'", 1) 
 			link = link.replace("godot:///", "res://").strip_edges()
-					
-			if not FileAccess.file_exists(link):
-				return
-						
-			# Action based on extension type
-			match extension:
-				_ when extension in SCENE_FILE_EXTENSION:
-					open_scene_file(link)
-				_ when extension in SCRIPT_FILE_EXTENSION:
-					open_script_file(link)
-				_ when extension in PLAIN_TEXT_FILE_EXTENSION:
-					open_text_file_via_dock(link)
-				_:
-					EditorInterface.get_file_system_dock().navigate_to_path(link)
+			
+			match link_type:
+				"file":
+					handle_file_type(link)
+				"folder":
+					navigate_to_folder(link)
 					
 			# Bring editor window to foreground
 			DisplayServer.window_move_to_foreground()
 					
 			stream_tcp_server.disconnect_from_host()
 			stream_tcp_server = null
-
+			
+func handle_file_type(link: String):
+	var extension: String = link.get_extension().strip_edges()
+	var correct_path:String = link.split("type")[0]
+	if not FileAccess.file_exists(correct_path):
+		print("The file you asked for seems to not exist")
+		return
+	# Action based on extension type
+	match extension:
+		_ when extension in SCENE_FILE_EXTENSION:
+			open_scene_file(correct_path)
+		_ when extension in SCRIPT_FILE_EXTENSION:
+			open_script_file(correct_path)
+		_ when extension in PLAIN_TEXT_FILE_EXTENSION:
+			open_text_file_via_dock(correct_path)
+		_:
+			open_in_inspector(correct_path)
+	
 func _disable_plugin() -> void:
 	cleanup_editor_settings()
+	
+func navigate_to_folder(link: String):
+	var dock: FileSystemDock = EditorInterface.get_file_system_dock()
+	var path: String = link.split("type")[0]
+	dock.navigate_to_path(path)
 
 # Handle opening scene files
 func open_scene_file(link: String)-> void:
@@ -127,6 +141,13 @@ func open_text_file_via_dock(link: String) -> void:
 		if selected and String(selected.get_metadata(0)) == link:
 			tree.item_activated.emit()
 			return
+
+# Open file in the Inspector dock
+func open_in_inspector(link: String):
+	if not ResourceLoader.exists(link):
+		EditorInterface.get_file_system_dock().navigate_to_path(link)
+		return
+	EditorInterface.edit_resource(load(link))
 	
 # Register the protocol inside the user's os
 func setup_os_link() -> void:
