@@ -17,7 +17,17 @@ func _init() -> void:
 	
 	# Connect to the existing TCP server
 	stream_tcp = StreamPeerTCP.new()
-	var error:Error = stream_tcp.connect_to_host("127.0.0.1", 2510)
+	
+	# Check port in the saved file
+	var port: int = 2510
+	var port_file_path: String = get_script().resource_path.get_base_dir().path_join(".port")
+	if FileAccess.file_exists(port_file_path):
+		var saved_port: int = FileAccess.get_file_as_string(port_file_path).strip_edges().to_int()
+		if saved_port > 0:
+			port = saved_port
+
+	var error: Error = stream_tcp.connect_to_host("127.0.0.1", port)
+	
 	if error:
 		print("une erreur est survenue")
 

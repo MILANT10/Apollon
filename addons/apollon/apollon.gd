@@ -1,14 +1,19 @@
 @tool
 extends EditorPlugin
 
-# Plugin editor settings
-const SETTING_USE_REDIRECT: String = "apollon/use_https_redirect"
-const SETTING_REDIRECT_URL: String = "apollon/redirect_url"
-const DEFAULT_REDIRECT_URL: String = "https://milant10.github.io/Apollon/?path="
+# All the plugin options
+const PLUGIN_EDITOR_SETTINGS: Dictionary = {
+	"apollon/use_https_redirect": {"value": false, "type": TYPE_BOOL},
+	"apollon/redirect_url": {"value": "https://milant10.github.io/Apollon/?path=", "type": TYPE_STRING},
+	"apollon/tcp_port": {"value": 2510, "type": TYPE_INT},
+}
 
-const SCRIPT_FILE_EXTENSION: Array[String] = ["gd", "tres", "gdshader"]
+# File extensions
+const SCRIPT_FILE_EXTENSION: Array[String] = ["gd"]
 const PLAIN_TEXT_FILE_EXTENSION: Array[String] = ["txt", "md", "cfg", "ini", "log", "json", "yml", "yaml", "toml", "xml"]
 const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]
+
+var current_port: int = -1
 
 # Context menu
 const ApollonContextMenu = preload("res://addons/apollon/apollon_context_menu.gd")
@@ -22,18 +27,15 @@ var stream_tcp_server: StreamPeerTCP
 func _enter_tree() -> void:
 	setup_editor_settings()
 	setup_os_link()
-	
+
 	context_menu_plugin = ApollonContextMenu.new()
 	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, context_menu_plugin)
-	
-	# Create TCP server
-	tcp_server = TCPServer.new()
-	
-	# Listen on server and handle error
-	var tcpError: Error = tcp_server.listen(2510, "127.0.0.1")
-	if tcpError:
-		print("une erreur est survenue")
-		
+
+	var settings: EditorSettings = EditorInterface.get_editor_settings()
+	if not settings.settings_changed.is_connected(_on_editor_settings_changed):
+		settings.settings_changed.connect(_on_editor_settings_changed)
+
+	start_tcp_server()
 
 # Plugin cleanup
 func _exit_tree() -> void:
@@ -86,13 +88,8 @@ func _process(_delta: float) -> void:
 			stream_tcp_server.disconnect_from_host()
 			stream_tcp_server = null
 
-func _enable_plugin() -> void:
-	# Add autoloads here.
-	pass
-
 func _disable_plugin() -> void:
-	# Remove autoloads here.
-	pass
+	cleanup_editor_settings()
 
 # Handle opening scene files
 func open_scene_file(link: String)-> void:
@@ -131,11 +128,13 @@ func open_text_file_via_dock(link: String) -> void:
 			tree.item_activated.emit()
 			return
 	
+# Register the protocol inside the user's os
 func setup_os_link() -> void:
 	var godot_path: String = OS.get_executable_path()
 	var relay_path: String = ProjectSettings.globalize_path("res://addons/apollon/relais.gd")
 	var user_os: String = OS.get_name()
 
+	# Windows protocol registration
 	if user_os == "Windows":
 		var command_value: String = '"%s" --headless -s "%s" "%%1"' % [godot_path, relay_path]
 		var result: Array = []
@@ -151,6 +150,7 @@ func setup_os_link() -> void:
 			OS.execute("reg.exe", ["add", "HKCU\\Software\\Classes\\godot", "/v", "URL Protocol", "/d", "", "/f"])
 			OS.execute("reg.exe", ["add", "HKCU\\Software\\Classes\\godot\\shell\\open\\command", "/ve", "/d", command_value, "/f"])
 
+	# Linux protocol registration 
 	elif user_os == "Linux":
 		var apps_dir: String = OS.get_environment("HOME") + "/.local/share/applications"
 		var desktop_file_name: String = "godot-apollon.desktop"
@@ -194,21 +194,45 @@ func setup_os_link() -> void:
 # Setup plugin editor settings
 func setup_editor_settings() -> void:
 	var settings:EditorSettings = EditorInterface.get_editor_settings()
+	
+	# Add all the plugin options
+	for setting_name in PLUGIN_EDITOR_SETTINGS:
+		var setting: Dictionary = PLUGIN_EDITOR_SETTINGS[setting_name]
+		if not settings.has_setting(setting_name):
+			settings.set_setting(setting_name, setting["value"])
+		settings.set_initial_value(setting_name, setting["value"], false)
+		settings.add_property_info({
+			"name": setting_name,
+			"type": setting["type"]
+		})
+		
+# Cleanup plugin editor settings
+func cleanup_editor_settings() -> void:
+	var settings:EditorSettings = EditorInterface.get_editor_settings()
+	
+	for setting_name in PLUGIN_EDITOR_SETTINGS:
+		if settings.has_setting(setting_name):
+			settings.erase(setting_name)
+			
+func start_tcp_server() -> void:
+	if tcp_server:
+		tcp_server.stop()
+		stream_tcp_server = null
 
-	# Option to enable/disable HTTPS redirection
-	if not settings.has_setting(SETTING_USE_REDIRECT):
-		settings.set_setting(SETTING_USE_REDIRECT, false)
-	settings.set_initial_value(SETTING_USE_REDIRECT, false, false)
-	settings.add_property_info({
-		"name": SETTING_USE_REDIRECT,
-		"type": TYPE_BOOL,
-	})
+	tcp_server = TCPServer.new()
+	current_port = EditorInterface.get_editor_settings().get_setting("apollon/tcp_port")
+	var port_file := FileAccess.open("res://addons/apollon/.port", FileAccess.WRITE)
+	if port_file:
+		port_file.store_string(str(current_port))
+		port_file.close()
 
-	# Option to set the redirect page URL
-	if not settings.has_setting(SETTING_REDIRECT_URL):
-		settings.set_setting(SETTING_REDIRECT_URL, DEFAULT_REDIRECT_URL)
-	settings.set_initial_value(SETTING_REDIRECT_URL, DEFAULT_REDIRECT_URL, false)
-	settings.add_property_info({
-		"name": SETTING_REDIRECT_URL,
-		"type": TYPE_STRING,
-	})
+	var tcpError: Error = tcp_server.listen(current_port, "127.0.0.1")
+	if tcpError:
+		print("Apollon: erreur d'écoute sur le port ", current_port)
+	else:
+		print("Apollon écoute bien sur le port ", current_port)
+			
+func _on_editor_settings_changed() -> void:
+	var new_port: int = EditorInterface.get_editor_settings().get_setting("apollon/tcp_port")
+	if new_port != current_port:
+		start_tcp_server()
