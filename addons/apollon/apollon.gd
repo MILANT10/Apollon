@@ -15,9 +15,12 @@ const SCENE_FILE_EXTENSION: Array[String] = ["tscn", "scn", "res"]
 
 var current_port: int = -1
 
-# Context menu
-const ApollonContextMenu = preload("res://addons/apollon/apollon_context_menu.gd")
-var context_menu_plugin: EditorContextMenuPlugin
+# Context menus
+const ApollonFileContextMenu = preload("res://addons/apollon/apollon_file_context_menu.gd")
+var file_context_menu_plugin: EditorContextMenuPlugin
+
+const ApollonCodeContextMenu = preload("res://addons/apollon/apollon_code_context_menu.gd")
+var code_context_menu_plugin: EditorContextMenuPlugin
 
 # TCP and stream management
 var tcp_server: TCPServer
@@ -28,8 +31,13 @@ func _enter_tree() -> void:
 	setup_editor_settings()
 	setup_os_link()
 
-	context_menu_plugin = ApollonContextMenu.new()
-	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, context_menu_plugin)
+	# Register the file context menu
+	file_context_menu_plugin = ApollonFileContextMenu.new()
+	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, file_context_menu_plugin)
+	
+	# Register the code context menu
+	code_context_menu_plugin = ApollonCodeContextMenu.new()
+	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_SCRIPT_EDITOR_CODE, code_context_menu_plugin)
 
 	var settings: EditorSettings = EditorInterface.get_editor_settings()
 	if not settings.settings_changed.is_connected(_on_editor_settings_changed):
@@ -39,9 +47,13 @@ func _enter_tree() -> void:
 
 # Plugin cleanup
 func _exit_tree() -> void:
-	if context_menu_plugin:
-		remove_context_menu_plugin(context_menu_plugin)
-		context_menu_plugin = null
+	if file_context_menu_plugin:
+		remove_context_menu_plugin(file_context_menu_plugin)
+		file_context_menu_plugin = null
+		
+	if code_context_menu_plugin:
+		remove_context_menu_plugin(code_context_menu_plugin)
+		code_context_menu_plugin = null
 	
 	if tcp_server:
 		tcp_server.stop()
@@ -125,6 +137,15 @@ func open_script_file(link: String)-> void:
 		return
 	EditorInterface.edit_resource(load(link))
 	EditorInterface.set_main_screen_editor("Script")
+	if link.contains("line"):
+		var line = link.get_slice('', 2)
+		var script_editor = EditorInterface.get_script_editor()
+		var current_editor = script_editor.get_current_editor()
+		var code_edit := current_editor.get_base_editor() as CodeEdit
+		if code_edit:
+			print(line)
+			code_edit.set_caret_line(line)
+			code_edit.center_viewport_to_caret()
 
 # Open plain text files by simulating activation in the FileSystem dock
 func open_text_file_via_dock(link: String) -> void:
